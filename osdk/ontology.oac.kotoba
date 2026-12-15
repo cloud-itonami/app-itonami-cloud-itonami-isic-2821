@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-2821
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.agriculturalforestrymachineryplantoperations.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-2821")
+  (:iri-base "https://itonami.cloud/ns/agricultural-forestry-machinery-plant-operations#")
+
+  (class :agricultural-forestry-machinery-plant-operations/ProductionBatch
+    (:extends [:kotoba/Resource])
+    (:implements [:agricultural-forestry-machinery-plant-operations/DomainGovernedArtifact])
+    (:primary-key :agricultural-forestry-machinery-plant-operations/batchId)
+    (:required [:agricultural-forestry-machinery-plant-operations/batchId :agricultural-forestry-machinery-plant-operations/productType :agricultural-forestry-machinery-plant-operations/ptoNoLoadSpeed :agricultural-forestry-machinery-plant-operations/quantity :agricultural-forestry-machinery-plant-operations/defectRate :agricultural-forestry-machinery-plant-operations/loggedAt :agricultural-forestry-machinery-plant-operations/orderId])
+    (:invariant "defectRate must be between 0.0 and 1.0 inclusive; quantity must be a positive integer; productType must be one of the ISIC 2821 machinery ca")
+    (:meaning "governor-enforced invariant on production batch data integrity"))
+
+  (class :agricultural-forestry-machinery-plant-operations/AssemblyLine
+    (:extends [:kotoba/Resource])
+    (:implements [:agricultural-forestry-machinery-plant-operations/DomainGovernedArtifact])
+    (:primary-key :agricultural-forestry-machinery-plant-operations/lineId)
+    (:required [:agricultural-forestry-machinery-plant-operations/lineId :agricultural-forestry-machinery-plant-operations/lineName :agricultural-forestry-machinery-plant-operations/capacityPerHour :agricultural-forestry-machinery-plant-operations/isOperational :agricultural-forestry-machinery-plant-operations/lastMaintenanceAt :agricultural-forestry-machinery-plant-operations/batchId :agricultural-forestry-machinery-plant-operations/concernId])
+    (:invariant "A concern with severity 'critical' must be resolved within 24 hours or an audit entry is automatically appended flagging escalation.")
+    (:meaning "autonomous governor enforcing safety escalation policy"))
+
+  (class :agricultural-forestry-machinery-plant-operations/TestBenchEquipment
+    (:extends [:kotoba/Resource])
+    (:implements [:agricultural-forestry-machinery-plant-operations/DomainGovernedArtifact])
+    (:primary-key :agricultural-forestry-machinery-plant-operations/benchId)
+    (:required [:agricultural-forestry-machinery-plant-operations/benchId :agricultural-forestry-machinery-plant-operations/benchName :agricultural-forestry-machinery-plant-operations/calibrationStatus :agricultural-forestry-machinery-plant-operations/lastCalibratedAt :agricultural-forestry-machinery-plant-operations/requiresHydraulicCheck :agricultural-forestry-machinery-plant-operations/batchId])
+    (:invariant "A test bench with calibrationStatus 'expired' must not be linked to any new ProductionBatch until recalibrated.")
+    (:meaning "policy governing test bench calibration lifecycle"))
+
+  (class :agricultural-forestry-machinery-plant-operations/SafetyConcern
+    (:extends [:kotoba/Resource])
+    (:implements [:agricultural-forestry-machinery-plant-operations/DomainGovernedArtifact])
+    (:primary-key :agricultural-forestry-machinery-plant-operations/concernId)
+    (:required [:agricultural-forestry-machinery-plant-operations/concernId :agricultural-forestry-machinery-plant-operations/concernCategory :agricultural-forestry-machinery-plant-operations/severity :agricultural-forestry-machinery-plant-operations/description :agricultural-forestry-machinery-plant-operations/flaggedAt :agricultural-forestry-machinery-plant-operations/isResolved])
+    (:invariant "A ShipmentOrder cannot be marked isDispatched=true unless all linked ProductionBatches have defectRate below the plant threshold and no unre")
+    (:meaning "gate ensuring shipment readiness before dispatch"))
+
+  (class :agricultural-forestry-machinery-plant-operations/ShipmentOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:agricultural-forestry-machinery-plant-operations/DomainGovernedArtifact])
+    (:primary-key :agricultural-forestry-machinery-plant-operations/orderId)
+    (:required [:agricultural-forestry-machinery-plant-operations/orderId :agricultural-forestry-machinery-plant-operations/destination :agricultural-forestry-machinery-plant-operations/estimatedShipDate :agricultural-forestry-machinery-plant-operations/totalUnits :agricultural-forestry-machinery-plant-operations/isDispatched])
+    (:invariant "AuditLedgerEntry records are immutable once written; no property may be modified after recordedAt is set.")
+    (:meaning "append-only integrity constraint on the audit ledger"))
+
+  (class :agricultural-forestry-machinery-plant-operations/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:agricultural-forestry-machinery-plant-operations/DomainGovernedArtifact])
+    (:primary-key :agricultural-forestry-machinery-plant-operations/entryId)
+    (:required [:agricultural-forestry-machinery-plant-operations/entryId :agricultural-forestry-machinery-plant-operations/eventType :agricultural-forestry-machinery-plant-operations/actorId :agricultural-forestry-machinery-plant-operations/payload :agricultural-forestry-machinery-plant-operations/recordedAt :agricultural-forestry-machinery-plant-operations/lineId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An append-only audit record capturing governance decisions, state transitions, and operational events in the plant."))
+
+  (relation :agricultural-forestry-machinery-plant-operations/producedOnLine
+    (:from :agricultural-forestry-machinery-plant-operations/ProductionBatch)
+    (:to :agricultural-forestry-machinery-plant-operations/AssemblyLine)
+    (:foreign-key :agricultural-forestry-machinery-plant-operations/batchId))
+
+  (relation :agricultural-forestry-machinery-plant-operations/testedOnBench
+    (:from :agricultural-forestry-machinery-plant-operations/ProductionBatch)
+    (:to :agricultural-forestry-machinery-plant-operations/TestBenchEquipment)
+    (:foreign-key :agricultural-forestry-machinery-plant-operations/batchId))
+
+  (relation :agricultural-forestry-machinery-plant-operations/concernFlaggedFor
+    (:from :agricultural-forestry-machinery-plant-operations/SafetyConcern)
+    (:to :agricultural-forestry-machinery-plant-operations/AssemblyLine)
+    (:foreign-key :agricultural-forestry-machinery-plant-operations/concernId))
+
+  (relation :agricultural-forestry-machinery-plant-operations/shippedFromBatch
+    (:from :agricultural-forestry-machinery-plant-operations/ShipmentOrder)
+    (:to :agricultural-forestry-machinery-plant-operations/ProductionBatch)
+    (:foreign-key :agricultural-forestry-machinery-plant-operations/orderId))
+
+  (relation :agricultural-forestry-machinery-plant-operations/auditedByEntry
+    (:from :agricultural-forestry-machinery-plant-operations/AssemblyLine)
+    (:to :agricultural-forestry-machinery-plant-operations/AuditLedgerEntry)
+    (:foreign-key :agricultural-forestry-machinery-plant-operations/lineId))
+
+  (action :agricultural-forestry-machinery-plant-operations/log-production-batch
+    (:target :agricultural-forestry-machinery-plant-operations/ProductionBatch)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new production batch record with product type, PTO no-load speed, quantity, and defect rate data."))
+
+  (action :agricultural-forestry-machinery-plant-operations/flag-safety-concern
+    (:target :agricultural-forestry-machinery-plant-operations/SafetyConcern)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Raise a new safety concern of a specified category and severity against the plant operations."))
+
+  (action :agricultural-forestry-machinery-plant-operations/dispatch-shipment-order
+    (:target :agricultural-forestry-machinery-plant-operations/ShipmentOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a shipment order as dispatched and record the dispatch timestamp."))
+
+  (action :agricultural-forestry-machinery-plant-operations/calibrate-test-bench
+    (:target :agricultural-forestry-machinery-plant-operations/TestBenchEquipment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Update the calibration status of a test bench and record the calibration timestamp."))
+
+  (action :agricultural-forestry-machinery-plant-operations/append-audit-entry
+    (:target :agricultural-forestry-machinery-plant-operations/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Append a new immutable entry to the audit ledger capturing a governance or operational event."))
+
+)
