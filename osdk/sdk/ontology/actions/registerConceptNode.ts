@@ -8,29 +8,29 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace calibrateTestBench {
+export namespace registerConceptNode {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    batchId: {
-      displayName: 'BatchId';
+    canonicalLabel: {
+      displayName: 'CanonicalLabel';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    benchId: {
-      displayName: 'BenchId';
+    classificationCode: {
+      displayName: 'ClassificationCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    benchName: {
-      displayName: 'BenchName';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    calibrationStatus: {
-      displayName: 'CalibrationStatus';
+    conceptNodeId: {
+      displayName: 'ConceptNodeId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -59,17 +59,35 @@ export namespace calibrateTestBench {
       nullable: false;
       type: 'string';
     };
-    lastCalibratedAt: {
-      displayName: 'LastCalibratedAt';
+    hierarchyDepth: {
+      displayName: 'HierarchyDepth';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'integer';
     };
-    requiresHydraulicCheck: {
-      displayName: 'RequiresHydraulicCheck';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    parentConceptCode: {
+      displayName: 'ParentConceptCode';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    schemeEntryId: {
+      displayName: 'SchemeEntryId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,16 +104,16 @@ export namespace calibrateTestBench {
   };
 
   /**
-   * Update the calibration status of a test bench and record the calibration timestamp.
+   * Deterministically register a ISIC-2821 concept node from the official codebook.
    */
   export interface Params {
-    readonly batchId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalLabel: ActionParam.PrimitiveType<'string'>;
 
-    readonly benchId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly benchName: ActionParam.PrimitiveType<'string'>;
+    readonly classificationCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly calibrationStatus: ActionParam.PrimitiveType<'string'>;
+    readonly conceptNodeId: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,9 +123,15 @@ export namespace calibrateTestBench {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastCalibratedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly hierarchyDepth: ActionParam.PrimitiveType<'integer'>;
 
-    readonly requiresHydraulicCheck?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly parentConceptCode?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly schemeEntryId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,68 +141,71 @@ export namespace calibrateTestBench {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Update the calibration status of a test bench and record the calibration timestamp.
+     * Deterministically register a ISIC-2821 concept node from the official codebook.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: calibrateTestBench.Params,
+      args: registerConceptNode.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<calibrateTestBench.Params>,
+      args: ReadonlyArray<registerConceptNode.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Update the calibration status of a test bench and record the calibration timestamp.
+ * Deterministically register a ISIC-2821 concept node from the official codebook.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [batchId]
- * @param {ActionParam.PrimitiveType<"string">} benchId
- * @param {ActionParam.PrimitiveType<"string">} benchName
- * @param {ActionParam.PrimitiveType<"string">} calibrationStatus
+ * @param {ActionParam.PrimitiveType<"string">} canonicalLabel
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} classificationCode
+ * @param {ActionParam.PrimitiveType<"string">} conceptNodeId
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} lastCalibratedAt
- * @param {ActionParam.PrimitiveType<"boolean">} [requiresHydraulicCheck]
+ * @param {ActionParam.PrimitiveType<"integer">} hierarchyDepth
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [parentConceptCode]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [schemeEntryId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface calibrateTestBench extends ActionDefinition<calibrateTestBench.Signatures> {
+export interface registerConceptNode extends ActionDefinition<registerConceptNode.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'calibrateTestBench';
-    description: 'Update the calibration status of a test bench and record the calibration timestamp.';
-    displayName: 'Calibrate Test Bench';
+    apiName: 'registerConceptNode';
+    description: 'Deterministically register a ISIC-2821 concept node from the official codebook.';
+    displayName: 'Register Concept Node';
     modifiedEntities: {
-      TestBenchEquipment: {
+      Isic2821ConceptNode: {
         created: true;
         modified: false;
       };
     };
-    parameters: calibrateTestBench.ParamsDefinition;
-    rid: 'ri.action.calibrate-test-bench';
+    parameters: registerConceptNode.ParamsDefinition;
+    rid: 'ri.action.register-concept-node';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'calibrate-test-bench';
+    unsanitizedApiName: 'register-concept-node';
 
-    signatures: calibrateTestBench.Signatures;
+    signatures: registerConceptNode.Signatures;
   };
-  apiName: 'calibrateTestBench';
+  apiName: 'registerConceptNode';
   type: 'action';
-  unsanitizedApiName: 'calibrate-test-bench';
+  unsanitizedApiName: 'register-concept-node';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const calibrateTestBench: calibrateTestBench = {
-  apiName: 'calibrateTestBench',
+export const registerConceptNode: registerConceptNode = {
+  apiName: 'registerConceptNode',
   type: 'action',
-  unsanitizedApiName: 'calibrate-test-bench',
+  unsanitizedApiName: 'register-concept-node',
   osdkMetadata: $osdkMetadata,
 };
