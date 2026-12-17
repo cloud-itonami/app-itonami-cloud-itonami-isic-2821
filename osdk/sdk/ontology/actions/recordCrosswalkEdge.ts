@@ -8,17 +8,29 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace dispatchShipmentOrder {
+export namespace recordCrosswalkEdge {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    conceptNodeId: {
+      displayName: 'ConceptNodeId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    destination: {
-      displayName: 'Destination';
+    crosswalkEdgeId: {
+      displayName: 'CrosswalkEdgeId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -28,12 +40,6 @@ export namespace dispatchShipmentOrder {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    estimatedShipDate: {
-      displayName: 'EstimatedShipDate';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -47,23 +53,35 @@ export namespace dispatchShipmentOrder {
       nullable: false;
       type: 'string';
     };
-    isDispatched: {
-      displayName: 'IsDispatched';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    orderId: {
-      displayName: 'OrderId';
+    mappingRelation: {
+      displayName: 'MappingRelation';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    totalUnits: {
-      displayName: 'TotalUnits';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    targetConceptCode: {
+      displayName: 'TargetConceptCode';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
+    };
+    targetSchemeCode: {
+      displayName: 'TargetSchemeCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,26 +98,32 @@ export namespace dispatchShipmentOrder {
   };
 
   /**
-   * Mark a shipment order as dispatched and record the dispatch timestamp.
+   * Record a verified crosswalk edge from ISIC-2821.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly conceptNodeId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly destination: ActionParam.PrimitiveType<'string'>;
+    readonly crosswalkEdgeId: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly estimatedShipDate: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isDispatched?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly mappingRelation: ActionParam.PrimitiveType<'string'>;
 
-    readonly orderId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly totalUnits: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly targetConceptCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly targetSchemeCode: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,67 +133,70 @@ export namespace dispatchShipmentOrder {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Mark a shipment order as dispatched and record the dispatch timestamp.
+     * Record a verified crosswalk edge from ISIC-2821.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: dispatchShipmentOrder.Params,
+      args: recordCrosswalkEdge.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<dispatchShipmentOrder.Params>,
+      args: ReadonlyArray<recordCrosswalkEdge.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Mark a shipment order as dispatched and record the dispatch timestamp.
+ * Record a verified crosswalk edge from ISIC-2821.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [conceptNodeId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} destination
+ * @param {ActionParam.PrimitiveType<"string">} crosswalkEdgeId
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"timestamp">} estimatedShipDate
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isDispatched]
- * @param {ActionParam.PrimitiveType<"string">} orderId
- * @param {ActionParam.PrimitiveType<"integer">} totalUnits
+ * @param {ActionParam.PrimitiveType<"string">} mappingRelation
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} targetConceptCode
+ * @param {ActionParam.PrimitiveType<"string">} targetSchemeCode
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface dispatchShipmentOrder extends ActionDefinition<dispatchShipmentOrder.Signatures> {
+export interface recordCrosswalkEdge extends ActionDefinition<recordCrosswalkEdge.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'dispatchShipmentOrder';
-    description: 'Mark a shipment order as dispatched and record the dispatch timestamp.';
-    displayName: 'Dispatch Shipment Order';
+    apiName: 'recordCrosswalkEdge';
+    description: 'Record a verified crosswalk edge from ISIC-2821.';
+    displayName: 'Record Crosswalk Edge';
     modifiedEntities: {
-      ShipmentOrder: {
+      Isic2821CrosswalkEdge: {
         created: true;
         modified: false;
       };
     };
-    parameters: dispatchShipmentOrder.ParamsDefinition;
-    rid: 'ri.action.dispatch-shipment-order';
+    parameters: recordCrosswalkEdge.ParamsDefinition;
+    rid: 'ri.action.record-crosswalk-edge';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'dispatch-shipment-order';
+    unsanitizedApiName: 'record-crosswalk-edge';
 
-    signatures: dispatchShipmentOrder.Signatures;
+    signatures: recordCrosswalkEdge.Signatures;
   };
-  apiName: 'dispatchShipmentOrder';
+  apiName: 'recordCrosswalkEdge';
   type: 'action';
-  unsanitizedApiName: 'dispatch-shipment-order';
+  unsanitizedApiName: 'record-crosswalk-edge';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const dispatchShipmentOrder: dispatchShipmentOrder = {
-  apiName: 'dispatchShipmentOrder',
+export const recordCrosswalkEdge: recordCrosswalkEdge = {
+  apiName: 'recordCrosswalkEdge',
   type: 'action',
-  unsanitizedApiName: 'dispatch-shipment-order',
+  unsanitizedApiName: 'record-crosswalk-edge',
   osdkMetadata: $osdkMetadata,
 };

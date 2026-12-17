@@ -1,9 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ProductionBatch } from './ProductionBatch.js';
-import type { SafetyConcern } from './SafetyConcern.js';
-import type { AuditLedgerEntry } from './AuditLedgerEntry.js';
+import type { Isic2821ConceptNode } from './Isic2821ConceptNode.js';
+import type { Isic2821Receipt } from './Isic2821Receipt.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { BunruiTaikeiScheme } from './BunruiTaikeiScheme.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,47 +18,49 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace AssemblyLine {
+export namespace Isic2821SchemeEntry {
   export type PropertyKeys =
-    | 'batchId'
-    | 'capacityPerHour'
-    | 'concernId'
+    | 'canonicalParentScheme'
+    | 'canonicalTargetId'
+    | 'codebookDigest'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isOperational'
-    | 'lastMaintenanceAt'
-    | 'lineId'
-    | 'lineName'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'revisionLabel'
+    | 'schemeCode'
+    | 'schemeEntryId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly assemblyLine: $SingleLinkAccessor<ProductionBatch>;
-    readonly assemblyLineRef3: $SingleLinkAccessor<SafetyConcern>;
-    readonly auditEntries: AuditLedgerEntry.ObjectSet;
+    readonly canonicalScheme: $SingleLinkAccessor<BunruiTaikeiScheme>;
+    readonly conceptNodes: Isic2821ConceptNode.ObjectSet;
+    readonly persistenceReceipts: Isic2821Receipt.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BatchId'
+     *   display name: 'CanonicalParentScheme'
      */
-    readonly batchId: $PropType['string'] | undefined;
+    readonly canonicalParentScheme: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CapacityPerHour'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly capacityPerHour: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ConcernId'
+     *   display name: 'CodebookDigest'
      */
-    readonly concernId: $PropType['string'] | undefined;
+    readonly codebookDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,27 +88,33 @@ export namespace AssemblyLine {
     /**
      *   property status: active
      *
-     *   display name: 'IsOperational'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isOperational: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastMaintenanceAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly lastMaintenanceAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LineId'
+     *   display name: 'RevisionLabel'
      */
-    readonly lineId: $PropType['string'];
+    readonly revisionLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LineName'
+     *   display name: 'SchemeCode'
      */
-    readonly lineName: $PropType['string'] | undefined;
+    readonly schemeCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -121,35 +130,35 @@ export namespace AssemblyLine {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<AssemblyLine, AssemblyLine.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic2821SchemeEntry, Isic2821SchemeEntry.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof AssemblyLine.Props = keyof AssemblyLine.Props,
-  > = $Osdk.Instance<AssemblyLine, OPTIONS, K>;
+    K extends keyof Isic2821SchemeEntry.Props = keyof Isic2821SchemeEntry.Props,
+  > = $Osdk.Instance<Isic2821SchemeEntry, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof AssemblyLine.Props = keyof AssemblyLine.Props,
+    K extends keyof Isic2821SchemeEntry.Props = keyof Isic2821SchemeEntry.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface AssemblyLine extends $ObjectTypeDefinition {
+export interface Isic2821SchemeEntry extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'AssemblyLine';
-  primaryKeyApiName: 'lineId';
+  apiName: 'Isic2821SchemeEntry';
+  primaryKeyApiName: 'schemeEntryId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: AssemblyLine.ObjectSet;
-    props: AssemblyLine.Props;
-    linksType: AssemblyLine.Links;
-    strictProps: AssemblyLine.StrictProps;
-    requiredProps: 'lineId';
-    apiName: 'AssemblyLine';
-    description: 'A physical assembly line within the manufacturing plant that produces finished agricultural or forestry machinery.';
-    displayName: 'Assembly Line';
+    objectSet: Isic2821SchemeEntry.ObjectSet;
+    props: Isic2821SchemeEntry.Props;
+    linksType: Isic2821SchemeEntry.Links;
+    strictProps: Isic2821SchemeEntry.StrictProps;
+    requiredProps: 'schemeEntryId';
+    apiName: 'Isic2821SchemeEntry';
+    description: 'Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (ISIC-2821).';
+    displayName: 'ISIC-2821 Scheme Entry';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -157,38 +166,39 @@ export interface AssemblyLine extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      assemblyLine: $ObjectMetadata.Link<ProductionBatch, false>;
-      assemblyLineRef3: $ObjectMetadata.Link<SafetyConcern, false>;
-      auditEntries: $ObjectMetadata.Link<AuditLedgerEntry, true>;
+      canonicalScheme: $ObjectMetadata.Link<BunruiTaikeiScheme, false>;
+      conceptNodes: $ObjectMetadata.Link<Isic2821ConceptNode, true>;
+      persistenceReceipts: $ObjectMetadata.Link<Isic2821Receipt, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'lineId';
+    primaryKeyApiName: 'schemeEntryId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BatchId'
+       *   display name: 'CanonicalParentScheme'
        */
-      batchId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalParentScheme: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CapacityPerHour'
+       *   display name: 'CanonicalTargetId'
        */
-      capacityPerHour: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ConcernId'
+       *   display name: 'CodebookDigest'
        */
-      concernId: $PropertyDef<'string', 'nullable', 'single'>;
+      codebookDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,27 +226,33 @@ export interface AssemblyLine extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsOperational'
+       *   display name: 'OntologyVerificationState'
        */
-      isOperational: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastMaintenanceAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      lastMaintenanceAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LineId'
+       *   display name: 'RevisionLabel'
        */
-      lineId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      revisionLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LineName'
+       *   display name: 'SchemeCode'
        */
-      lineName: $PropertyDef<'string', 'nullable', 'single'>;
+      schemeCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -250,21 +266,21 @@ export interface AssemblyLine extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.AssemblyLine';
+    rid: 'ri.Isic2821SchemeEntry';
     status: 'ACTIVE';
-    titleProperty: 'lineId';
+    titleProperty: 'schemeEntryId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const AssemblyLine = {
+export const Isic2821SchemeEntry = {
   type: 'object',
-  apiName: 'AssemblyLine',
+  apiName: 'Isic2821SchemeEntry',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'lineId',
+  primaryKeyApiName: 'schemeEntryId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.AssemblyLine',
+    rid: 'ri.Isic2821SchemeEntry',
   },
-} satisfies AssemblyLine & { internalDoNotUseMetadata: { rid: string } } as AssemblyLine;
+} satisfies Isic2821SchemeEntry & { internalDoNotUseMetadata: { rid: string } } as Isic2821SchemeEntry;
